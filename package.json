@@ -1,0 +1,42 @@
+{
+  "name": "donornexa-backend",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed:cities": "node seedCities.js",
+    "create:admin": "node scripts/createAdmin.js",
+    "seed:demo": "node scripts/seedDemoData.js",
+    "seed:demo:reset": "node scripts/seedDemoData.js --reset",
+    "create:views": "node scripts/createViews.js",
+    "test:api": "node scripts/apiSmokeTest.js",
+    "test:api:extended": "node scripts/apiExtendedTest.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "DonorNexa - emergency blood donor coordination portal (Express + MongoDB)",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.2.0",
+    "file-type": "^22.3.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.0",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "minimatch": "^11.0.5",
+    "nodemon": "^3.1.14"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "11.0.5"
+    }
+  }
+}
