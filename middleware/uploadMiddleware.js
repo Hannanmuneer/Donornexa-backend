@@ -2,19 +2,24 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const { fileTypeFromFile } = require("file-type");
 
-// Automatically create uploads folder if it does not exist
+// Common storage
 const UPLOADS_DIR = path.join(__dirname, "../uploads");
 
+// Automatically create uploads folder if it does not exist
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
+// Dynamic import: compatible with CommonJS + ESM file-type
+const getFileTypeFromFile = async (filePath) => {
+  const { fileTypeFromFile } = await import("file-type");
+  return fileTypeFromFile(filePath);
+};
+
 // Common storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    // Ensure folder exists before every upload
     fs.mkdir(UPLOADS_DIR, { recursive: true }, (error) => {
       if (error) return cb(error);
       cb(null, UPLOADS_DIR);
@@ -72,7 +77,7 @@ const verifyImageContent = async (req, res, next) => {
   }
 
   try {
-    const detectedType = await fileTypeFromFile(req.file.path);
+    const detectedType = await getFileTypeFromFile(req.file.path);
     const allowedTypes = ["image/jpeg", "image/png"];
 
     if (!detectedType || !allowedTypes.includes(detectedType.mime)) {
@@ -80,7 +85,8 @@ const verifyImageContent = async (req, res, next) => {
 
       return res.status(400).json({
         success: false,
-        message: "Invalid image content. Upload a valid JPG, JPEG, JFIF or PNG image."
+        message:
+          "Invalid image content. Upload a valid JPG, JPEG, JFIF or PNG image."
       });
     }
 
@@ -129,7 +135,7 @@ const verifyPdfContent = async (req, res, next) => {
   }
 
   try {
-    const detectedType = await fileTypeFromFile(req.file.path);
+    const detectedType = await getFileTypeFromFile(req.file.path);
 
     if (!detectedType || detectedType.mime !== "application/pdf") {
       fs.unlink(req.file.path, () => {});
