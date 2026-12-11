@@ -4,7 +4,8 @@ const path = require("path");
 const fs = require("fs");
 
 // Common storage
-const UPLOADS_DIR = path.join(__dirname, "../uploads");
+const UPLOADS_DIR = path.join("/tmp", "uploads");
+// const UPLOADS_DIR = path.join(__dirname, "../uploads");
 
 // Automatically create uploads folder if it does not exist
 if (!fs.existsSync(UPLOADS_DIR)) {
