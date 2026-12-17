@@ -35,18 +35,47 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 const app = express();
 
 // ---- Security middleware ----------------------------------------------
+
+// app.use(
+//   helmet({
+//     // Allow the React app (another origin) to display uploaded photos.
+//     crossOriginResourcePolicy: { policy: "cross-origin" }
+//   })
+// );
+
+// const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+//   .split(",")
+//   .map((origin) => origin.trim());
+
+// app.use(cors({ origin: allowedOrigins }));
+
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, "")); // Trailing slash auto-remove
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like Postman, curl, mobile apps)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions)); // Preflight OPTIONS explicitly handle karein
+
 app.use(
   helmet({
-    // Allow the React app (another origin) to display uploaded photos.
     crossOriginResourcePolicy: { policy: "cross-origin" }
   })
 );
 
-const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim());
-
-app.use(cors({ origin: allowedOrigins }));
 
 app.use(
   rateLimit({
