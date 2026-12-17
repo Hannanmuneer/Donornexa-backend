@@ -68,7 +68,8 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions)); // Preflight OPTIONS explicitly handle karein
+app.options(/.*/, cors(corsOptions)); // Express 5 compatible
+
 
 app.use(
   helmet({
